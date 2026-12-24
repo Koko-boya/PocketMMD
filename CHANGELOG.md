@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (pc-blender branch)
+
+- New PC edition, `skills/pocketmmd-blender`: renders in your own Blender through Blender MCP and MMD Tools instead of three.js.
+  - `scene.py` builds the scene live in Blender (model, motion, physics, song, blinks and mouth, camera, stage, render size) and saves `scene.blend`.
+  - `render.py` bakes physics and renders stills, a contact sheet, the test clip and the full video headless with `blender -b`, then checks frames, size and sound.
+  - Same shot format and camera maths as the web edition (checked to match), same ratio and duration options, higher resolutions.
+  - Stages are written as `PROJ/stage.py` with Blender geometry, materials and lights; a simple built-in stage is the fallback.
+  - `setup.py` checks Python libraries, ffmpeg, Blender, MMD Tools and the Blender MCP add-on.
+
 ## 0.2.0
 
 - New option: aspect ratio. 9:16 stays the default; 16:9, 1:1, 4:5 or any `W:H` can be set with `sync.py --ratio` or `"ratio"` in `config.json`. The short side is 1080 px, and `render.mjs --w` now sets the short side.

@@ -4,6 +4,18 @@
 
 PocketMMD is an AI skill, made for Claude and usable with other assistants that can run code. It takes a PMX model, a song and an existing VMD dance, and renders a MikuMikuDance video with sound: 9:16 for Shorts, Reels or TikTok by default, or 16:9, 1:1, 4:5 or any other ratio, at the length you ask for. You don't need a PC, a GPU or MMD itself: the work happens in the assistant's own code workspace, such as Claude's code execution, ChatGPT's workspace on the web or Gemini's task workspace.
 
+## Two editions
+
+| | Web edition (`skills/pocketmmd`) | PC edition (`skills/pocketmmd-blender`) |
+|---|---|---|
+| Runs in | The AI's code workspace (Claude, ChatGPT, Gemini) | Your own Blender, driven by Claude Code through [Blender MCP](https://github.com/ahujasid/blender-mcp) |
+| Needs | Just a phone and a subscription | A PC with Blender 4.2+, the MMD Tools add-on, Blender MCP and ffmpeg |
+| Renderer | three.js on the CPU, about 2 s per frame | Blender Eevee (or Cycles) on your GPU, much faster |
+| Max quality | 1080p | 1080p, 1440p, 4K |
+| You can watch | Test clip and stills | The scene being built live in your Blender window |
+
+Both take the same files and options, and design a new stage and camera for each song.
+
 ## What you bring
 
 | File | Notes |
@@ -42,6 +54,16 @@ Download `pocketmmd.skill` from the [Releases page](../../releases).
 - **Claude Code:** copy `skills/pocketmmd` from this repository to `~/.claude/skills/pocketmmd`.
 - **ChatGPT, Gemini and other assistants:** PocketMMD is a standard `SKILL.md` skill folder. Where skills are supported, add it there. Otherwise, upload `pocketmmd.skill` (a zip) in a chat that can run code and ask the assistant to unzip it and follow `pocketmmd/SKILL.md`. The workspace must be able to install npm and pip packages and run ffmpeg and Chrome (see Requirements).
 
+### PC edition (Blender)
+
+1. Install [Blender](https://www.blender.org/download/) 4.2 or newer and [ffmpeg](https://ffmpeg.org/download.html).
+2. Copy `skills/pocketmmd-blender` to `~/.claude/skills/pocketmmd-blender`.
+3. Install the [Blender MCP](https://github.com/ahujasid/blender-mcp) add-on in Blender, then connect it to Claude Code: `claude mcp add blender -- uvx blender-mcp`.
+4. Ask Claude to run the skill's setup check. It finds Blender, installs the Python libraries and tells you how to add MMD Tools (`blender -c extension install -s -e mmd_tools`).
+5. Open a new empty Blender file, click **Connect** in the BlenderMCP sidebar, and ask Claude for your video.
+
+Claude builds the scene live in your Blender through MCP. Physics baking and rendering run in the background with `blender -b`, so your Blender window stays usable.
+
 ## Use
 
 Attach your files and say:
@@ -68,6 +90,7 @@ The assistant needs a workspace that can run code, reach the internet and instal
 
 ## Limits
 
+- PC edition: the scene and render pipeline are tested in Blender 5.1. The MMD Tools import (model, motion, physics) is still waiting for its first run with a real model.
 - Tested with Claude only. ChatGPT, Gemini and other workspaces should work if they meet the requirements, but haven't been tried yet; some block internet access or browsers.
 - Tested on one model so far. Others may need material fixes in `config.json`.
 - PMX models only, not PMD.
