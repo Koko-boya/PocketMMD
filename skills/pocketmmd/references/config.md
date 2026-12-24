@@ -37,6 +37,7 @@ Keyed by material name.
 - `light`, `ramp`, `rows`: game-style light map (G = shade threshold, B = shine, A = material row) and shadow ramp. Found automatically by file name. Remove them if shading looks scrambled; the plain two-tone look then takes over. On a `face`, `light` is a face shadow map read from its alpha.
 - `double`: draw both sides. Turn on for skirts, sleeves or hair with holes.
 - `outline`: 0-1.5. `hide`: skip the part. `tint`: `[r, g, b, a]`.
+- A project `PROJ/web/look.js` replaces the shading itself, for every material or only some (`references/custom.md`). It can read extra keys you add to a material here.
 
 ## Face
 - `blinks`: times in seconds. `winks`: `[start, end]` pairs. Mouth comes from the motion's lip keys, or from loudness if it has none. Loudness is approximate, so tell the person.

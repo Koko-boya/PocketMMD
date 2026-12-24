@@ -25,6 +25,14 @@ Camera .vmd files can't be loaded by these scripts yet. If someone sends one, sa
 
 The dance must be an existing motion made for this song. Hand-made or generated dancing looks stiff next to it, so if no motion exists, say so and ask for another song. Don't substitute.
 
+## The scripts are a starting point
+
+The scripts do the steps that have one right answer, and do them reliably: unpacking, file checks, music sync, rendering and the final checks (`unpack.py`, `unrar.mjs`, `check_files.py`, `sync.py`, `render.mjs`, `finish.py`, `sheet.py`). Use those as they are.
+
+Everything creative is a default you may replace for this project whenever the model or idea needs it. Put a file with the same name in `PROJ/web/` and it is used instead: `stage.js` (the set), `look.js` (her shading and outlines), `cam.js` (the camera), `face.js` (expressions), even `bake.html` (physics) or `main.js` (the renderer). For a step of your own after the bake, such as your own hair simulation, write `PROJ/after_bake.py`. Contracts are in `references/custom.md`.
+
+Reach for this when the built-in part holds the idea back, not by habit: a model whose textures don't suit the built-in toon shader, a camera move the shot format can't express, physics that needs a different approach. Replace the smallest part that does the job, keep the checks, and still send the test clip before the full render.
+
 ## 1. Set up and check the files
 
 ```bash
@@ -74,7 +82,7 @@ node SKILL/scripts/render.mjs PROJ sheet
 python3 SKILL/scripts/sheet.py PROJ/out/sheet PROJ/out/contact.jpg 10
 ```
 
-Open the contact sheet and actually look at it, then at full-size stills of tight shots and hands near the face (`render.mjs PROJ stills 45,320`). Check for wrong colours, transparent or white parts, clipping, face or feet out of frame, and hair or ribbons in odd places. Fix by editing `config.json`: read `references/config.md` for shots, palette, materials and eye contact, and `references/troubleshooting.md` when something looks wrong. Get this basic version right first, then design.
+Open the contact sheet and actually look at it, then at full-size stills of tight shots and hands near the face (`render.mjs PROJ stills 45,320`). Check for wrong colours, transparent or white parts, clipping, face or feet out of frame, and hair or ribbons in odd places. Fix by editing `config.json`: read `references/config.md` for shots, palette, materials and eye contact, and `references/troubleshooting.md` when something looks wrong. If the shading itself doesn't suit the model, write `PROJ/web/look.js` (`references/custom.md`). Get this basic version right first, then design.
 
 ### Design it: a new idea every time
 
@@ -84,7 +92,7 @@ The built-in neon hearts and automatic shots exist so the pipeline runs on the f
 
 1. **Find the idea.** From the character (outfit colours, role, world), the song (meaning, tempo, era) and the dance (`python3 SKILL/scripts/moves.py PROJ`), write down three different one-line concepts, each naming a place, a light and a moment. Drop the one that would suit any song, and drop neon arches, purple-pink clubs and floating hearts unless the song truly calls for them, because that is where everyone lands by default. Pick the most specific. Save it as `"concept"` in `config.json` and tell the person in one line.
 2. **Build the stage.** Write `PROJ/web/stage.js` following `references/stage.md`: structure with depth, a lighting idea, a floor treatment, particles or props, and one signature moment on the drop. Set `palette` and rim light from the concept. Take the main colours from what contrasts with her outfit, and keep the backdrop darker than she is (under about .85 brightness, usually well under), so she stays the focus. Invent it; don't rebuild a known game, film or concert stage.
-3. **Direct the camera.** Rewrite `shots` around what `moves.py` shows: wide for kicks, turns and travel, tight for quiet beats, a yaw where the face is clear, the drop on its biggest move even if that is a beat after the hit, and the last shot facing her final pose. Give the edit one habit of its own (slow orbits, hard punch-ins, low heroic angles, long takes with a sudden burst). Cut length should follow the song: 2 beats when it drives, 6-8 when it breathes.
+3. **Direct the camera.** Rewrite `shots` around what `moves.py` shows (or write `PROJ/web/cam.js` when the shot format can't express the idea): wide for kicks, turns and travel, tight for quiet beats, a yaw where the face is clear, the drop on its biggest move even if that is a beat after the hit, and the last shot facing her final pose. Give the edit one habit of its own (slow orbits, hard punch-ins, low heroic angles, long takes with a sudden burst). Cut length should follow the song: 2 beats when it drives, 6-8 when it breathes.
 4. **Check it.** Rebuild, since eye contact follows the camera, then view the contact sheet and full-size stills. Ask whether someone could tell this song and character from the still alone. If not, push the idea further.
 
 ## 5. Test clip, then wait

@@ -1,5 +1,5 @@
 import * as THREE from 'three';import {MMDLoader} from 'three/addons/loaders/MMDLoader.js';
-import {camAt} from '/cam.js';import buildStage from '/stage.js';import {expr} from '/face.js';
+import {camAt} from '/cam.js';import buildStage from '/stage.js';import {expr} from '/face.js';import * as LOOK from '/look.js';
 const V3=THREE.Vector3,{sin,cos,min,max,PI,exp,abs,floor}=Math,cl=(x,a=0,b=1)=>min(b,max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 const C=await(await fetch('/config.json')).json(),B=C.beat.len,T0=C.beat.first,DROP=T0+C.beat.drop*B,NF=C.frames;
 const Q=new URLSearchParams(location.search),W=+Q.get('w')||1080,H=+Q.get('h')||W*16/9;
@@ -16,39 +16,12 @@ const tex=async(f,near)=>{if(TC[f])return TC[f];const t=await tl.loadAsync('/'+f
 // wink morph: left half of the blink
 {const d=mesh.morphTargetDictionary||{},k=d['まばたき'];if(k!==undefined){const g=mesh.geometry,ma=g.morphAttributes.position,p=g.attributes.position,w=ma[k].clone();for(let i=0;i<p.count;i++)if(p.getX(i)<0)w.setXYZ(i,p.getX(i),p.getY(i),p.getZ(i));w.name='wink';ma.push(w);mesh.morphTargetInfluences.push(0);d.wink=ma.length-1}else if(d['ウィンク']!==undefined)d.wink=d['ウィンク']}
 const U={t:{value:0},beat:{value:0},bar:{value:0},flash:{value:0},drop:{value:0},L:{value:new V3(0,1,1)},rimD:{value:new V3},rimC:{value:new V3(1,.55,.85)},rimC2:{value:new V3(.45,.75,1)},hR:{value:new V3},hF:{value:new V3},spec:{value:new Float32Array(24)},key:{value:new V3(1,1,1)},owid:{value:1},mood:{value:new V3}};
-const vs=o=>`#include <common>
-#include <morphtarget_pars_vertex>
-#include <skinning_pars_vertex>
-varying vec2 vU;varying vec3 vN,vW;uniform float ow,owid;
-void main(){
-#include <beginnormal_vertex>
-#include <morphnormal_vertex>
-#include <skinbase_vertex>
-#include <skinnormal_vertex>
-#include <begin_vertex>
-#include <morphtarget_vertex>
-#include <skinning_vertex>
-vU=uv;vN=normalize(mat3(modelMatrix)*objectNormal);vec4 w=modelMatrix*vec4(transformed,1.);${o?`float d=distance(w.xyz,cameraPosition);w.xyz+=vN*ow*owid*(.0045+.00075*d);`:''}vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
-const fsT=`varying vec2 vU;varying vec3 vN,vW;uniform sampler2D map,lm,rp;uniform int kind,am;uniform float hasL,hasR;uniform vec4 dc;uniform float rows,flash,beat,t;uniform vec3 L,rimD,rimC,rimC2,hR,hF,key;
-void main(){if(vW.y<-.01){float k=smoothstep(-5.2,-1.2,vW.y);if(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5)>=k)discard;}vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec4 c=texture2D(map,vU);c.rgb*=dc.rgb;if(am==3){c.a*=dc.a;if(c.a<.03)discard;}vec4 l=hasL>.5?texture2D(lm,vU):vec4(0.,.56,0.,0.);vec3 V=normalize(cameraPosition-vW);float hl=dot(n,L)*.5+.5;vec3 col=c.rgb;float lit=1.;
-if(kind==1&&hasL<.5){lit=smoothstep(.28,.36,hl);if(am==2)col=mix(col,col*vec3(1.,.72,.68),c.a*.35);col*=mix(vec3(.93,.80,.86),vec3(1.),lit);}else if(kind==1){vec2 r=normalize(hR.xz),f=normalize(hF.xz),q=normalize(L.xz);float rd=dot(r,q),fd=dot(f,q);float a=acos(clamp(rd,-1.,1.))/3.14159*2.;float s;if(rd>0.){a=1.-a;s=texture2D(lm,vU).a;}else{a=a-1.;s=texture2D(lm,vec2(1.-vU.x,vU.y)).a;}
- lit=smoothstep(a-.04,a+.04,s)*step(0.,fd);if(am==2)col=mix(col,col*vec3(1.,.72,.68),c.a*.35);col*=mix(vec3(.93,.80,.86),vec3(1.),lit);}
-else if(kind==3){col=c.rgb*1.04;}
-else{float ao=l.g;float th=1.02-ao*1.12;lit=ao>.72?1.:smoothstep(th-.035,th+.035,hl);if(ao<.03)lit=0.;float id=rows>1.?floor(min(l.a,.99)*8.):0.;vec3 ra=hasR>.5?texture2D(rp,vec2(.18+.80*lit,1.-(id+.5)/rows)).rgb:vec3(.88,.84,.95);
- col*=mix(ra*vec3(.90,.86,.95),vec3(1.),lit);
- vec3 h=normalize(V+L);float sp=pow(max(dot(n,h),0.),kind==2?14.:22.);float m=step(1.-l.b,sp+.02)*step(.05,l.b);col+=m*c.rgb*(kind==2?.35:.45)*max(lit,.4);
- if(kind==0&&l.r>.86&&l.b>.1){float g=pow(max(dot(n,normalize(V+vec3(.3,.5,.2))),0.),6.);col+=c.rgb*g*.4;}
- if(am==1)col+=c.rgb*c.a*(1.1+.9*beat);}
-col*=key;
-float fr=1.-max(dot(n,V),0.);float side=dot(n,rimD);float rim=smoothstep(.58,.80,fr);if(kind==1)rim*=.35;if(kind==2)rim*=.42;if(kind==0)rim*=.7;if(kind==3)rim=0.;
-col+=rim*(max(side,0.)*rimC+max(-side,0.)*rimC2)*(.55+.35*beat)*(.35+.65*c.rgb);
-col+=flash*.06*vec3(1.,.8,.95)*c.rgb;gl_FragColor=vec4(col,am==3?c.a:1.);}`;
-const fsO=`varying vec2 vU;uniform sampler2D map;uniform int kind,am;uniform vec4 dc;void main(){vec4 tc=texture2D(map,vU);if(am==3&&tc.a*dc.a<.6)discard;vec3 c=tc.rgb*dc.rgb;vec3 o=c*c*vec3(.50,.36,.50);if(kind==1)o=vec3(.62,.36,.36);if(kind==2)o=c*c*vec3(.48,.47,.66);gl_FragColor=vec4(o,1.);}`;
 const F=THREE.FrontSide,D=THREE.DoubleSide,KN={body:0,face:1,hair:2,eye:3},AN={none:0,emission:1,blush:2,blend:3};
 const seen={},mats=[];for(const [i,mm] of [].concat(mesh.material).entries()){const nmz=mm.name,key=C.materials[nmz+'#'+i]?nmz+'#'+i:nmz,m=C.materials[key]||{kind:'body',alpha:'none',outline:1},bl=m.alpha==='blend',hid=!!m.hide;
  const [t,l,rm]=[m.tex?await tex(m.tex):WHITE,m.light?await tex(m.light):null,m.ramp?await tex(m.ramp,1):null];
  const u=()=>({...U,map:{value:t},lm:{value:l||WHITE},rp:{value:rm||WHITE},hasL:{value:l?1:0},hasR:{value:rm?1:0},kind:{value:KN[m.kind]??0},am:{value:AN[m.alpha]??0},dc:{value:new THREE.Vector4(...(m.tint||(m.tex?[1,1,1,m.diffuse?.[3]??1]:m.diffuse)||[1,1,1,1]))},rows:{value:m.rows||1},ow:{value:m.outline??1}});
- mats.push([new THREE.ShaderMaterial({uniforms:u(),vertexShader:vs(0),fragmentShader:fsT,side:m.double?D:F,transparent:bl,visible:!hid}),new THREE.ShaderMaterial({uniforms:u(),vertexShader:vs(1),fragmentShader:fsO,side:THREE.BackSide,visible:!hid&&(m.outline??1)>0})])}
+ const lk=LOOK.forMaterial?.(nmz,m,i)||{},uu=()=>({...u(),...(LOOK.uniforms||{}),...(lk.uniforms||{})}); // a project look can give one material its own shader
+ mats.push([new THREE.ShaderMaterial({uniforms:uu(),vertexShader:(lk.vs||LOOK.vs)(0),fragmentShader:lk.fsT||LOOK.fsT,side:m.double?D:F,transparent:bl,visible:!hid}),new THREE.ShaderMaterial({uniforms:uu(),vertexShader:(lk.vs||LOOK.vs)(1),fragmentShader:lk.fsO||LOOK.fsO,side:THREE.BackSide,visible:!hid&&(m.outline??1)>0})])}
 mesh.material=mats.map(m=>m[0]);const I=new THREE.Matrix4;
 const out=new THREE.SkinnedMesh(mesh.geometry,mats.map(m=>m[1]));out.morphTargetInfluences=mesh.morphTargetInfluences;out.morphTargetDictionary=mesh.morphTargetDictionary;
 const sk=mesh.skeleton;out.bind(sk,I);mesh.bindMode=out.bindMode='detached';mesh.bindMatrix.identity();mesh.bindMatrixInverse.identity();mesh.frustumCulled=out.frustumCulled=false;
@@ -91,7 +64,7 @@ const fin=FS(`uniform sampler2D s,b0,b1,b2;uniform float flash,fade;void main(){
 const pass=(m,to)=>{q0.material=m;R.setRenderTarget(to);R.render(qs,qc)};
 const blur=(a,b,k)=>{const w=a.width,h=a.height;blurM.uniforms.s.value=a.texture;blurM.uniforms.d.value.set(k/w,0);pass(blurM,b);blurM.uniforms.s.value=b.texture;blurM.uniforms.d.value.set(0,k/h);pass(blurM,a)};
 const S=new THREE.Scene;S.add(bg,char,parts,flr);const all=[bg,char,parts,flr],only=(...x)=>all.forEach(o=>o.visible=x.includes(o));
-const black=new THREE.ShaderMaterial({vertexShader:vs(0),fragmentShader:`void main(){gl_FragColor=vec4(1.);}`,uniforms:{ow:{value:0},owid:{value:0}},side:D});
+const black=new THREE.ShaderMaterial({vertexShader:LOOK.vs(0),fragmentShader:`void main(){gl_FragColor=vec4(1.);}`,uniforms:{ow:{value:0},owid:{value:0}},side:D});
 const real=mesh.material;const smooth=(()=>{const n=NF+1,raw=[...Array(n)].map((_,f)=>[bp(f,jC),bp(f,jH)]);const g=(k,sg)=>raw.map((_,f)=>{const o=new V3;let w=0;for(let i=-Math.ceil(sg*3);i<=sg*3;i++){const e=exp(-i*i/2/sg/sg);o.addScaledVector(raw[cl(f+i,0,n-1)][k],e);w+=e}return o.divideScalar(w)});return{c:g(0,14),h:g(1,5),hs:g(1,14)}})();
 const MD=C.palette,CX={B,T0,SC,NF,shots:C.shots},dF=min(NF,max(0,Math.round(DROP*30)));
 window.frame=(f,opt={})=>{{const b=(f/30-T0)/B;let i=0;while(i<MD.length-2&&b>=MD[i+1][0])i++;const u=cl((b-MD[i][0])/(MD[i+1][0]-MD[i][0]));U.mood.value.set(...MD[i][1].map((v,k)=>v+(MD[i+1][1][k]-v)*u))}fr=min(NF,f);const t=f/30,b=(t-T0)/B,ph=b-floor(b);U.t.value=t;U.beat.value=exp(-ph*3.6);U.bar.value=b/2;U.drop.value=t-DROP;U.flash.value=t>=DROP-.001?exp(-(t-DROP)*4.2):0;U.spec.value.set(pf.spec[min(f,NF-1)]);

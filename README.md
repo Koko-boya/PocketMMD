@@ -30,6 +30,7 @@ Videos render at 1080 px on the short side: 1080x1920 for 9:16, 1920x1080 for 16
 - Syncs the dance to the music
 - Runs IK, hair and cloth physics, and toon shading
 - Designs an original stage for each song and character
+- Lets the assistant replace any creative part for one project: its own shader, camera, expressions or physics step
 - Plans the camera around the dance
 - Adds lip-sync, blinks, winks and eye contact
 - Sends a short test clip for your OK, then renders and checks the full video
