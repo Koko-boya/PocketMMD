@@ -2,7 +2,7 @@
 
 **Turn a model, a song and a dance into an MMD video, vertical or any shape you like, even from your phone.**
 
-PocketMMD is a skill for Claude. It takes a PMX model, a song and an existing VMD dance, and renders a MikuMikuDance video with sound: 9:16 for Shorts, Reels or TikTok by default, or 16:9, 1:1, 4:5 or any other ratio, at the length you ask for. You don't need a PC, a GPU or MMD itself: the work happens in Claude's workspace.
+PocketMMD is an AI skill, made for Claude and usable with other assistants that can run code. It takes a PMX model, a song and an existing VMD dance, and renders a MikuMikuDance video with sound: 9:16 for Shorts, Reels or TikTok by default, or 16:9, 1:1, 4:5 or any other ratio, at the length you ask for. You don't need a PC, a GPU or MMD itself: the work happens in the assistant's own code workspace, such as Claude's code execution, ChatGPT's workspace on the web or Gemini's task workspace.
 
 ## What you bring
 
@@ -40,6 +40,7 @@ Download `pocketmmd.skill` from the [Releases page](../../releases).
 
 - **Claude app:** upload the file in the Skills section of your settings. Code execution must be on.
 - **Claude Code:** copy `skills/pocketmmd` from this repository to `~/.claude/skills/pocketmmd`.
+- **ChatGPT, Gemini and other assistants:** PocketMMD is a standard `SKILL.md` skill folder. Where skills are supported, add it there. Otherwise, upload `pocketmmd.skill` (a zip) in a chat that can run code and ask the assistant to unzip it and follow `pocketmmd/SKILL.md`. The workspace must be able to install npm and pip packages and run ffmpeg and Chrome (see Requirements).
 
 ## Use
 
@@ -57,7 +58,7 @@ Describe the look you want, or leave it open and get a new idea each time.
 
 ## Requirements
 
-Claude needs an environment that can run code and install packages. The scripts expect Linux or macOS with a `bash` shell, plus:
+The assistant needs a workspace that can run code, reach the internet and install packages. The scripts expect Linux or macOS with a `bash` shell, plus:
 
 - Node.js and Python 3
 - ffmpeg
@@ -67,6 +68,7 @@ Claude needs an environment that can run code and install packages. The scripts 
 
 ## Limits
 
+- Tested with Claude only. ChatGPT, Gemini and other workspaces should work if they meet the requirements, but haven't been tried yet; some block internet access or browsers.
 - Tested on one model so far. Others may need material fixes in `config.json`.
 - PMX models only, not PMD.
 - Camera `.vmd` files can't be loaded yet.
