@@ -1,0 +1,67 @@
+# PocketMMD
+
+**Turn a model, a song and a dance into a vertical MMD video, even from your phone.**
+
+PocketMMD is a skill for Claude. It takes a PMX model, a song and an existing VMD dance, and renders a 9:16 MikuMikuDance video with sound for Shorts, Reels or TikTok. You don't need a PC, a GPU or MMD itself: the work happens in Claude's workspace.
+
+## What you bring
+
+| File | Notes |
+|---|---|
+| Model `.zip` | A `.pmx` with its textures and readme |
+| Song | mp3, wav or m4a |
+| Dance `.vmd` | Made for that song. If you don't have one, Claude looks for one and links the creator's page |
+
+## What it does
+
+- Syncs the dance to the music
+- Runs IK, hair and cloth physics, and toon shading
+- Designs an original stage for each song and character
+- Plans the camera around the dance
+- Adds lip-sync, blinks, winks and eye contact
+- Sends a short test clip for your OK, then renders and checks the full video
+
+## Install
+
+Download `pocketmmd.skill` from the [Releases page](../../releases).
+
+- **Claude app:** upload the file in the Skills section of your settings. Code execution must be on.
+- **Claude Code:** copy `skills/pocketmmd` from this repository to `~/.claude/skills/pocketmmd`.
+
+## Use
+
+Attach your files and say:
+
+> Make a vertical MMD Short with this model and song.
+
+Describe the look you want, or leave it open and get a new idea each time.
+
+## Requirements
+
+Claude needs an environment that can run code and install packages. The scripts expect Linux or macOS with a `bash` shell, plus:
+
+- Node.js and Python 3
+- ffmpeg
+- Chrome or Chromium
+
+`scripts/setup.sh` installs the npm and Python libraries into `~/.pocketmmd` and your Python environment, and tells you if ffmpeg or Chrome is missing. Set `POCKETMMD_HOME` to use another folder.
+
+## Limits
+
+- Tested on one model so far. Others may need material fixes in `config.json`.
+- PMX models only, not PMD.
+- Camera `.vmd` files can't be loaded yet.
+- Rendering takes about 2 seconds per frame on 2 CPU cores, or roughly 20 minutes for a 20-second video.
+- It doesn't create dances. An existing motion is required.
+
+## Rights and credits
+
+No models, motions or songs are included. Follow each creator's readme, credit them, and check their terms before any commercial use. The license below covers PocketMMD's own code, not the files you use with it.
+
+PocketMMD is an unofficial fan-made tool. It isn't affiliated with MikuMikuDance or Anthropic.
+
+It relies on [three.js](https://threejs.org) 0.160.0 (MMDLoader, IK and ammo.js physics), Puppeteer, node-unrar-js, NumPy, SciPy, librosa, soundfile, Pillow and ffmpeg. These are installed separately under their own licenses.
+
+## License
+
+[MIT](LICENSE)

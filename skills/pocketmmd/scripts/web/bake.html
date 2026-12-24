@@ -1,0 +1,18 @@
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script src="/node_modules/three/examples/jsm/libs/ammo.wasm.js"></script>
+<script type="module">
+import * as THREE from 'three';import {MMDLoader} from 'three/addons/loaders/MMDLoader.js';import {MMDAnimationHelper} from 'three/addons/animation/MMDAnimationHelper.js';
+// animation -> IK -> append bones -> physics, once, saving every bone matrix so any frame can be drawn alone
+window.run=async o=>{const C=await(await fetch('/config.json')).json();window.Ammo=await Ammo();const L=new MMDLoader(),ld=(m,...a)=>new Promise((r,j)=>L[m](...a,r,null,j));
+ const mesh=await ld('load','/'+C.model),clip=await ld('loadAnimation','/'+C.motion,mesh),N=C.frames+1,S0=(C.motion_start||0)/30,B=mesh.skeleton.bones,nb=B.length,U=mesh.geometry.userData.MMD;
+ if(o.look){const k0=await(await fetch('/data/look.json')).json();for(const k in k0){const n='.bones['+k+'].quaternion',i=clip.tracks.findIndex(t=>t.name===n),T=new THREE.QuaternionKeyframeTrack(n,[...Array(N)].map((_,f)=>S0+f/30),k0[k]);i<0?clip.tracks.push(T):clip.tracks[i]=T}}
+ clip.duration=Math.max(clip.duration,S0+N/30+.1);const phys=(U.rigidBodies||[]).length>0;const S=new THREE.Scene();S.add(mesh);const H=new MMDAnimationHelper({afterglow:0});
+ H.add(mesh,{animation:clip,physics:phys,warmup:90,unitStep:1/120,maxStepNum:8,gravity:new THREE.Vector3(0,-98,0)});
+ const out=new Float32Array(N*nb*16),snap=i=>{mesh.updateMatrixWorld(true);B.forEach((b,k)=>out.set(b.matrixWorld.elements,(i*nb+k)*16))};
+ // sample 4 ms after each frame: the loader holds the previous key exactly on a frame edge, which shows up as repeated frames
+ 
+ // jump to the section with physics off, otherwise hair and skirt are thrown through the body
+ if(S0>0&&phys)H.enable('physics',false);H.update(S0+.004);if(S0>0&&phys){H.enable('physics',true);const p=H.objects.get(mesh).physics;p.reset();p.warmup(90)}snap(0);for(let i=1;i<N;i++){H.update(1/30);snap(i)}
+ const post=(u,b)=>new Promise((r,j)=>{const d=new FileReader;d.onload=()=>r(d.result.split(',')[1]);d.onerror=()=>j(d.error);d.readAsDataURL(new Blob([b]))}).then(s=>save(u,s));await post('/data/bake0.bin',out.buffer);
+ await post('/data/names.json',JSON.stringify({names:B.map(b=>b.name),par:B.map(b=>B.indexOf(b.parent)),rest:U.bones.map(b=>b.pos),phys:[...new Set((U.rigidBodies||[]).filter(r=>r.type!==0&&r.boneIndex>=0).map(r=>r.boneIndex))]}));return[N,nb,phys]};
+</script>

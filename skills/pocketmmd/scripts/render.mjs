@@ -1,0 +1,18 @@
+#!/usr/bin/env node
+/* render.mjs PROJECT stills 0,45,120 [--w 1080]      -> out/still_*.jpg
+   render.mjs PROJECT sheet [--every 15]              -> out/sheet_*.jpg (small, every N frames + around cuts)
+   render.mjs PROJECT video [--from A --to B] [--max-min 9]  -> data/seg/*.mp4, 30 frames each, skips segments already done.
+   Exit code 3 = time limit reached, run the same command again to continue. */
+import{serve,open,need}from'./lib.mjs';import fs from'fs';import path from'path';import{spawn}from'child_process';import{createHash}from'crypto';import{WEB}from'./lib.mjs';
+const[,,P0,mode,list]=process.argv,opt=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0?+process.argv[i+1]:d},P=path.resolve(P0),C=JSON.parse(fs.readFileSync(P+'/config.json')),N=C.frames;
+const w=opt('w',mode==='sheet'?270:1080),h=w*16/9;fs.mkdirSync(P+'/out',{recursive:true});need(C,'beat','run sync.py first');const s=await serve(P),{b,g}=await open(s.url+'/main.html?w='+w);await g.waitForFunction('window.ready',{timeout:180000});const T=Date.now();let done=0,code=0;
+if(mode!=='video'){let F;if(mode==='stills')F=list.split(',').map(Number);else{const e=opt('every',15),c=C.shots.map(q=>Math.round((C.beat.first+q.b*C.beat.len)*30)).flatMap(x=>[x-1,x+1]);F=[...new Set([...Array(Math.ceil(N/e)).keys()].map(i=>i*e).concat(c,[N-1]))].filter(x=>x>=0&&x<N).sort((a,b)=>a-b);fs.readdirSync(P+'/out').filter(x=>x.startsWith('sheet_')).forEach(x=>fs.unlinkSync(P+'/out/'+x))}
+ for(const f of F){const d=await g.evaluate(f=>jpg(f),f);fs.writeFileSync(`${P}/out/${mode==='sheet'?'sheet':'still'}_${String(f).padStart(4,'0')}.jpg`,Buffer.from(d.split(',')[1],'base64'));done++}console.log(done,'images,',((Date.now()-T)/done/1000).toFixed(2),'s each')}
+else{const a=opt('from',0),z=opt('to',N),lim=opt('max-min',1e9)*6e4,full=a===0&&z===N,dir=P+(full?'/data/seg':'/data/segtest');if(!full)fs.rmSync(dir,{recursive:true,force:true});fs.mkdirSync(dir,{recursive:true});
+ // segments are only reusable while size, settings, motion and look are unchanged
+ const H=createHash('md5').update(String(w));for(const f of ['config.json','data/bake.bin','data/perf.json'].map(x=>P+'/'+x).concat([WEB,P+'/web'].filter(fs.existsSync).flatMap(d=>fs.readdirSync(d).map(x=>d+'/'+x))))H.update(fs.readFileSync(f));const key=H.digest('hex'),kf=dir+'/key.txt';if(!fs.existsSync(kf)||fs.readFileSync(kf,'utf8')!==key){for(const x of fs.readdirSync(dir))fs.unlinkSync(dir+'/'+x);fs.writeFileSync(kf,key)}
+ let last=0;
+ for(let i=a;i<z;i+=30){const o=`${dir}/${String(i).padStart(5,'0')}`,e=Math.min(z,i+30);if(fs.existsSync(o+'.mp4'))continue;if(Date.now()-T+last>lim){code=3;break}const t1=Date.now();
+  const sink=spawn('ffmpeg',['-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',`${w}x${h}`,'-r','30','-i','-','-vf','vflip,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','15','-g','30','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv',o+'.tmp.mp4'],{stdio:['pipe','ignore','inherit']});
+  const p=new Promise(r=>sink.on('exit',r));for(let f=i;f<e;f++){const d=await g.evaluate(f=>grab(f),f);await new Promise((r,j)=>sink.stdin.write(Buffer.from(d,'base64'),e=>e?j(e):r()));done++}sink.stdin.end();if(await p!==0)throw Error('ffmpeg failed');fs.renameSync(o+'.tmp.mp4',o+'.mp4');last=Date.now()-t1;console.log(`${e}/${z} frames, ${((Date.now()-T)/done/1000).toFixed(2)} s/frame, about ${Math.ceil((z-e)*(Date.now()-T)/done/6e4)} min left`)}}
+await b.close();s.close();if(code)console.log('time limit reached: run the same command again to continue');process.exit(code);

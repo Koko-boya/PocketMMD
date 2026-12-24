@@ -1,0 +1,19 @@
+# Never commit other creators' work
+*.pmx
+*.pmd
+*.vmd
+*.mp3
+*.wav
+*.m4a
+*.zip
+*.rar
+
+# Rendered video and packages (attach these to a release instead)
+*.mp4
+*.skill
+
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
