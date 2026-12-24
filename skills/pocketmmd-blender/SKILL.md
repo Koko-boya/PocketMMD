@@ -7,7 +7,7 @@ description: PC edition of PocketMMD. Generates MMD (MikuMikuDance) dance videos
 
 Model + song + real dance motion in, MP4 with sound out, rendered by the person's own Blender. Two channels, each for what it does well:
 
-- **Blender MCP** (`execute_blender_code`, `get_scene_info`, `get_viewport_screenshot`): build the scene live in their open Blender, look at it, tweak it. They can watch it happen.
+- **Blender MCP**, i.e. MCP for Blender (`execute_blender_code`, `get_scene_info`, `get_viewport_screenshot`): build the scene live in their open Blender, look at it, tweak it. They can watch it happen.
 - **The shell** (`blender -b ...`): physics bake and every render. They take minutes and would time out an MCP call or freeze their Blender window.
 
 `SKILL` below is this folder. `PROJ` is a new empty project folder. `BLENDER` is the full path to blender(.exe) that `setup.py` prints. Use `python` on Windows (`python3` there is often the Microsoft Store stub) and `python3` elsewhere.
@@ -35,7 +35,7 @@ python SKILL/scripts/setup.py --install
 
 It checks Python libraries, ffmpeg, Blender 4.2+, MMD Tools and the Blender MCP add-on, and prints the fix for each `MISSING` line. Ask before installing anything it reports missing, and tell them what it is. MMD Tools installs from Blender's official extension site with `"BLENDER" -c extension install -s -e mmd_tools`.
 
-Blender MCP needs both halves: the add-on in Blender (3D view sidebar `N` > BlenderMCP > Connect) and the MCP server in Claude Code (`claude mcp add blender -- uvx blender-mcp`, then restart Claude Code). If the MCP tools aren't available, say so and use the headless fallbacks below.
+Blender MCP is [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) (formerly blender-mcp; `uvx blender-mcp` still works). It needs both halves: the MCP server in Claude Code and the add-on in Blender. `uvx mcp-for-blender setup` does both; by hand it is `claude mcp add blender -- uvx mcp-for-blender` and `uvx mcp-for-blender install-addon`. Restart Claude Code after adding the server. In Blender: 3D view sidebar `N` > **MCP for Blender** > **Connect to MCP server**. If the MCP tools aren't available, say so and use the headless fallbacks below.
 
 Ask the person to open **a new empty Blender file** (File > New > General). `scene.py` clears the scene it builds in and saves it as `PROJ/scene.blend`.
 

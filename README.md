@@ -8,8 +8,8 @@ PocketMMD is an AI skill, made for Claude and usable with other assistants that 
 
 | | Web edition (`skills/pocketmmd`) | PC edition (`skills/pocketmmd-blender`) |
 |---|---|---|
-| Runs in | The AI's code workspace (Claude, ChatGPT, Gemini) | Your own Blender, driven by Claude Code through [Blender MCP](https://github.com/ahujasid/blender-mcp) |
-| Needs | Just a phone and a subscription | A PC with Blender 4.2+, the MMD Tools add-on, Blender MCP and ffmpeg |
+| Runs in | The AI's code workspace (Claude, ChatGPT, Gemini) | Your own Blender, driven by Claude Code through [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) |
+| Needs | Just a phone and a subscription | A PC with Blender 4.2+, the MMD Tools add-on, MCP for Blender and ffmpeg |
 | Renderer | three.js on the CPU, about 2 s per frame | Blender Eevee (or Cycles) on your GPU, much faster |
 | Max quality | 1080p | 1080p, 1440p, 4K |
 | You can watch | Test clip and stills | The scene being built live in your Blender window |
@@ -58,9 +58,9 @@ Download `pocketmmd.skill` from the [Releases page](../../releases).
 
 1. Install [Blender](https://www.blender.org/download/) 4.2 or newer and [ffmpeg](https://ffmpeg.org/download.html).
 2. Copy `skills/pocketmmd-blender` to `~/.claude/skills/pocketmmd-blender`.
-3. Install the [Blender MCP](https://github.com/ahujasid/blender-mcp) add-on in Blender, then connect it to Claude Code: `claude mcp add blender -- uvx blender-mcp`.
+3. Set up [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) (formerly blender-mcp): install [uv](https://docs.astral.sh/uv/), then run `uvx mcp-for-blender setup`. It adds the MCP server to Claude Code and installs the Blender add-on. Or do it by hand: `claude mcp add blender -- uvx mcp-for-blender` and `uvx mcp-for-blender install-addon`.
 4. Ask Claude to run the skill's setup check. It finds Blender, installs the Python libraries and tells you how to add MMD Tools (`blender -c extension install -s -e mmd_tools`).
-5. Open a new empty Blender file, click **Connect** in the BlenderMCP sidebar, and ask Claude for your video.
+5. Open a new empty Blender file, press `N` in the 3D view, open the **MCP for Blender** tab, click **Connect to MCP server**, and ask Claude for your video.
 
 Claude builds the scene live in your Blender through MCP. Physics baking and rendering run in the background with `blender -b`, so your Blender window stays usable.
 

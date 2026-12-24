@@ -53,7 +53,7 @@ else:
              "print('PMMD version', bpy.app.version_string)\n"
              "try:\n bpy.ops.mmd_tools.import_model.get_rna_type(); print('PMMD mmd_tools yes')\n"
              "except Exception: print('PMMD mmd_tools no')\n"
-             "print('PMMD mcp', 'yes' if any('blender_mcp' in m.__name__ for m in addon_utils.modules()) else 'no')\n")
+             "print('PMMD mcp', 'yes' if any(k in m.__name__ for m in addon_utils.modules() for k in ('blender_mcp','mcp_for_blender')) else 'no')\n")
     r = subprocess.run([B, '-b', '--python-expr', probe], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=300)
     info = dict(l.split(' ', 2)[1:] for l in r.stdout.splitlines() if l.startswith('PMMD ') and l.count(' ') >= 2)
     print('BLENDER=' + B); print('blender version:', info.get('version', '?'))
@@ -61,9 +61,9 @@ else:
     if v < (4, 2): bad('Blender 4.2 or newer (found %s)' % info.get('version'))
     if info.get('mmd_tools') != 'yes': bad(f'MMD Tools add-on. Install it with:  "{B}" -c extension install -s -e mmd_tools   (or Edit > Preferences > Get Extensions > MMD Tools)')
     else: print('MMD Tools: enabled')
-    if info.get('mcp') != 'yes': bad('Blender MCP add-on (addon.py from https://github.com/ahujasid/blender-mcp, installed in Edit > Preferences > Add-ons)')
-    else: print('Blender MCP add-on: installed. In Blender: 3D view > sidebar (N) > BlenderMCP > Connect')
+    if info.get('mcp') != 'yes': bad('MCP for Blender add-on (https://github.com/ahujasid/mcp-for-blender, formerly blender-mcp). Install it with:  uvx mcp-for-blender install-addon')
+    else: print('MCP for Blender add-on: installed. In Blender: 3D view > sidebar (N) > MCP for Blender > Connect to MCP server')
 
-print('MCP server for Claude Code (once):  claude mcp add blender -- uvx blender-mcp   (needs uv: https://docs.astral.sh/uv/)',
+print('MCP server for Claude Code (once):  claude mcp add blender -- uvx mcp-for-blender   (or uvx mcp-for-blender setup; needs uv: https://docs.astral.sh/uv/)',
       '| uvx found' if shutil.which('uvx') else '| uvx NOT found')
 print('RESULT', 'ready' if ok else 'fix the MISSING lines above')
