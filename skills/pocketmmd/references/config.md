@@ -17,7 +17,12 @@ One object per shot; `[start, end]` pairs move across the shot.
 | `x` | sideways shift |
 | `snap` | `1` = fast pull-out, for the drop |
 
-The automatic list starts on a close-up, cuts every 4 beats, alternates tight and wide, puts a wide `snap` shot on the drop and ends close. Treat it as a first draft: `b` can be any beat, including halves, so shots can last 1 beat or 10. For the last shot, choose the yaw that faces her final pose. Phone apps cover roughly the top 10% and bottom 20% of the screen, so keep head and feet clear of them. `build.mjs` prints this per shot. To lower the feet value, raise `s` or lower `y`.
+The automatic list starts on a close-up, cuts every 4 beats, alternates tight and wide, puts a wide `snap` shot on the drop and ends close. Treat it as a first draft: `b` can be any beat, including halves, so shots can last 1 beat or 10. For the last shot, choose the yaw that faces her final pose. Phone apps cover roughly the top 10% and bottom 20% of a vertical video, so keep head and feet clear of them. For other ratios `build.mjs` only asks for the bottom 10% to be clear. It prints this per shot.
+
+## Shape and length
+- `ratio`: `"W:H"`, default `"9:16"`. `"16:9"`, `"1:1"`, `"4:5"` or any other. Set it with `sync.py --ratio` or edit it here. The short side is 1080 px (`render.mjs --w` changes it).
+- `s` sets the visible **height**, whatever the ratio, so the same shots frame her the same way top to bottom. A landscape frame adds room at the sides: use `x` to put her off-centre, and pull full-body shots a little tighter (lower `s`) so she doesn't look small.
+- `frames` and `audio.duration` hold the length. Change them only by running `sync.py` again with `--length` or `--section`. To lower the feet value, raise `s` or lower `y`.
 
 ## Look
 - `concept`: your one-line idea. `look`: `"given"` when the person chose the look, which silences the `TO DO` notes.

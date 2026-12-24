@@ -28,15 +28,15 @@ export default function stage({THREE, C, U, B, T0, DROP, SC, NF, SM, plane, moti
 
 She dances near x -4 to 4, z -10 to 1, facing +z. The camera sits at z +15 to +60 and swings up to about 60 degrees either way, so the set needs to be wide and curved or layered, not one flat card. Useful depths: props -12 to -20, structure -20 to -35, back wall -40 to -60.
 
-The picture is tall and narrow, so sets are easily built too wide to be seen. In a wide shot the frame shows about:
+With the default 9:16 ratio the picture is tall and narrow, so sets are easily built too wide to be seen. In a wide shot the frame shows about the following. The height doesn't change with `ratio`; the width is the height x W/H.
 
-| Depth | Width | Height | Top edge at y |
-|---|---|---|---|
-| z 0 (her) | 19 | 34 | 25 |
-| z -25 | 27 | 48 | 32 |
-| z -50 | 35 | 62 | 39 |
+| Depth | Height | Top edge at y | Width 9:16 | Width 1:1 | Width 16:9 |
+|---|---|---|---|---|---|
+| z 0 (her) | 34 | 25 | 19 | 34 | 60 |
+| z -25 | 48 | 32 | 27 | 48 | 85 |
+| z -50 | 62 | 39 | 35 | 62 | 110 |
 
-Keep the pieces that sell the idea inside those widths, and carry walls and ground to at least three times wider for when the camera swings round. Check one wide still early.
+Keep the pieces that sell the idea inside those widths, and carry walls and ground to at least three times wider for when the camera swings round. A 16:9 frame already sees most of that, so fill the sides with real structure instead of leaving empty floor. Check one wide still early.
 
  Keep `near` props out of a 6-unit circle around her and out of the line between her and the camera.
 

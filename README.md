@@ -1,8 +1,8 @@
 # PocketMMD
 
-**Turn a model, a song and a dance into a vertical MMD video, even from your phone.**
+**Turn a model, a song and a dance into an MMD video, vertical or any shape you like, even from your phone.**
 
-PocketMMD is a skill for Claude. It takes a PMX model, a song and an existing VMD dance, and renders a 9:16 MikuMikuDance video with sound for Shorts, Reels or TikTok. You don't need a PC, a GPU or MMD itself: the work happens in Claude's workspace.
+PocketMMD is a skill for Claude. It takes a PMX model, a song and an existing VMD dance, and renders a MikuMikuDance video with sound: 9:16 for Shorts, Reels or TikTok by default, or 16:9, 1:1, 4:5 or any other ratio, at the length you ask for. You don't need a PC, a GPU or MMD itself: the work happens in Claude's workspace.
 
 ## What you bring
 
@@ -11,6 +11,19 @@ PocketMMD is a skill for Claude. It takes a PMX model, a song and an existing VM
 | Model `.zip` | A `.pmx` with its textures and readme |
 | Song | mp3, wav or m4a |
 | Dance `.vmd` | Made for that song. If you don't have one, Claude looks for one and links the creator's page |
+
+## Options
+
+All optional. Mention them in your message, or leave them out for the defaults.
+
+| Option | Default | Choices |
+|---|---|---|
+| Aspect ratio | 9:16 (Shorts, Reels, TikTok) | 16:9 (YouTube), 1:1, 4:5 (feed posts), or any `W:H` |
+| Duration | Up to 30 s from the start of the dance | Any length, a chosen part of the song, or the full dance. Never longer than the dance itself |
+| Camera style | Shots planned around the dance and beat | Slow orbits, hard punch-ins, low angles, long takes... |
+| Look | An original stage for the song and character | A place, palette, motif or vibe |
+
+Videos render at 1080 px on the short side: 1080x1920 for 9:16, 1920x1080 for 16:9, 1080x1080 for 1:1, 1080x1350 for 4:5.
 
 ## What it does
 
@@ -34,6 +47,12 @@ Attach your files and say:
 
 > Make a vertical MMD Short with this model and song.
 
+Or pick a shape and length:
+
+> Make a 16:9 YouTube video of the full dance.
+>
+> Make a 15-second square clip of the chorus.
+
 Describe the look you want, or leave it open and get a new idea each time.
 
 ## Requirements
@@ -51,7 +70,8 @@ Claude needs an environment that can run code and install packages. The scripts 
 - Tested on one model so far. Others may need material fixes in `config.json`.
 - PMX models only, not PMD.
 - Camera `.vmd` files can't be loaded yet.
-- Rendering takes about 2 seconds per frame on 2 CPU cores, or roughly 20 minutes for a 20-second video.
+- Rendering takes about 2 seconds per frame on 2 CPU cores, or roughly 20 minutes for a 20-second video. Longer videos take proportionally longer; 16:9 takes about as long as 9:16, square a little less.
+- Ratios other than 9:16 haven't been through a full test render yet.
 - It doesn't create dances. An existing motion is required.
 
 ## Rights and credits

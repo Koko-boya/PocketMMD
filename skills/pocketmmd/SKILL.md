@@ -1,11 +1,11 @@
 ---
 name: pocketmmd
-description: Generates vertical 9:16 MMD (MikuMikuDance) dance videos with sound from a PMX model, a song and a real VMD dance motion, rendered entirely in the workspace with three.js and ffmpeg. Handles music sync, IK and physics, toon shading, an original stage and camera plan designed for each song, lip-sync, blinks, eye contact and quality checks. Use whenever someone wants an MMD video, MMD Short, Reel or TikTok, a character dancing to a song, a PMX or VMD file rendered, or uploads .pmx, .vmd or MMD zip files, even if they only say "make her dance to this". Also finds the song's existing motion online and links the creator's download page.
+description: Generates MMD (MikuMikuDance) dance videos with sound, vertical 9:16 by default or any aspect ratio (16:9, 1:1, 4:5) and length asked for, from a PMX model, a song and a real VMD dance motion, rendered entirely in the workspace with three.js and ffmpeg. Handles music sync, IK and physics, toon shading, an original stage and camera plan designed for each song, lip-sync, blinks, eye contact and quality checks. Use whenever someone wants an MMD video, MMD Short, Reel or TikTok, a character dancing to a song, a PMX or VMD file rendered, or uploads .pmx, .vmd or MMD zip files, even if they only say "make her dance to this". Also finds the song's existing motion online and links the creator's download page.
 ---
 
 # PocketMMD
 
-Model + song + real dance motion in, vertical MP4 with sound out. The person may be on a phone with no PC, so do all the work here and never hand them editing steps.
+Model + song + real dance motion in, MP4 with sound out (vertical unless they ask for another shape). The person may be on a phone with no PC, so do all the work here and never hand them editing steps.
 
 ## Inputs
 
@@ -16,6 +16,10 @@ Model + song + real dance motion in, vertical MP4 with sound out. The person may
 | Dance motion .vmd | Required | Find it with them (step 2) |
 | Camera style | Optional | Design beat-synced shots in `PROJ/config.json`, planned from this dance |
 | Backdrop or look | Optional | Design an original stage in `PROJ/web/stage.js`, matched to the character and song |
+| Aspect ratio | Optional | 9:16 vertical (Shorts, Reels, TikTok). Others: 16:9 (YouTube), 1:1, 4:5 (feed posts), any `W:H`. Set with `sync.py --ratio` |
+| Duration | Optional | Up to 30 s from the start of the dance. Set with `sync.py --length SEC` (or `full`), or pick the part with `--section A B` |
+
+Ask about ratio and duration only if their message leaves the use unclear; "a Short" or "a Reel" already means 9:16. Longer videos render proportionally longer (about 2 s per frame at 1080 on the short side), so give the time estimate before a long one. The length can never be more than the motion (step 3).
 
 Camera .vmd files can't be loaded by these scripts yet. If someone sends one, say so, and use its cut times and mood as the brief for your own shots.
 
@@ -51,13 +55,16 @@ Link only original creators. Re-upload sites break the creators' rules, and down
 ```bash
 python3 SKILL/scripts/sync.py PROJ song.mp3 --pack-audio PROJ/motion/pack.wav   # motion came with audio: exact match
 python3 SKILL/scripts/sync.py PROJ song.mp3 --start 0 --section 45 70           # full-song dance: choose 15-30 s of it
+python3 SKILL/scripts/sync.py PROJ song.mp3 --length 20 --ratio 16:9            # asked-for length and shape
 ```
+
+**Ratio and duration.** `--ratio W:H` saves `"ratio"` in `config.json` (default `9:16`). Renders keep 1080 px on the short side, so 16:9 is 1920x1080, 1:1 is 1080x1080 and 4:5 is 1080x1350. You can also edit `"ratio"` directly. Changing it needs no new sync: rebuild (`build.mjs`) to refresh the framing report, then look again, since a wide frame shows much more of the stage at the sides. `--length SEC` sets how long the video is, starting at 0:00 of the motion (default 30, `full` for the whole dance). To start somewhere else, use `--section A B` instead.
 
 `--pack-audio` is by far the most reliable, so use it whenever the motion includes a wav or mp3. Without it, a full-song dance normally starts at 0:00 of the original track, which the test clip has to confirm. If the lips are in a separate file, add `--lips lips.vmd`. If the reported drop is wrong, set `--drop BEAT`.
 
 This writes the clip, beat grid, mouth data, shot list, blinks and palette. Running it again replaces the shots, blinks, winks and palette, so tune those afterwards.
 
-The video can only be as long as the motion. When someone asks for 30 s and the dance is 21 s, say so rather than looping moves.
+The video can only be as long as the motion. When someone asks for 30 s and the dance is 21 s, `sync.py` prints a `!!` line. Tell them rather than looping moves.
 
 ## 4. Build and look
 
@@ -97,7 +104,7 @@ node SKILL/scripts/render.mjs PROJ video --max-min 9     # exit code 3 = run it 
 python3 SKILL/scripts/finish.py PROJ
 ```
 
-It renders 1080x1920 at 30 fps in 30-frame segments, so a stopped run resumes. Expect about 2 s per frame on 2 CPU cores without a GPU. If that's far too slow, use `--w 720` and tell them. `finish.py` checks length, frames, black and frozen frames, audio peak and offset, and cuts against the beat. Fix whatever it flags before sending `PROJ/out/short.mp4`.
+It renders at 1080 px on the short side (1080x1920 for 9:16) and 30 fps, in 30-frame segments, so a stopped run resumes. Expect about 2 s per frame on 2 CPU cores without a GPU. 16:9 has the same pixel count as 9:16, so expect a similar time; 1:1 and 4:5 have fewer pixels. Measure the real speed on the test clip. If that's far too slow, use `--w 720` (short side) and tell them. `finish.py` checks length, frames, black and frozen frames, audio peak and offset, and cuts against the beat. Fix whatever it flags before sending `PROJ/out/short.mp4`.
 
 Also send a thumbnail (a close-up still with short text), three titles, a description, hashtags and full credits: song and artist, game or model copyright holder, model maker, motion maker, and camera or stage makers if used.
 

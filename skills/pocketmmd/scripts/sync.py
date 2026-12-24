@@ -1,16 +1,24 @@
 #!/usr/bin/env python3
-"""sync.py PROJECT SONG [--pack-audio F | --start SEC] [--section A B] [--lips F.vmd] [--drop BEAT]
+"""sync.py PROJECT SONG [--pack-audio F | --start SEC] [--section A B | --length SEC|full] [--ratio W:H] [--lips F.vmd] [--drop BEAT]
 --pack-audio  audio shipped with the motion: its exact place in SONG is found by cross-correlation
 --start       song time at which motion frame 0 happens (default 0, normal for full-song dances)
---section     part of the MOTION to use, in seconds (default: from 0, up to 30 s)"""
+--section     part of the MOTION to use, in seconds (default: from 0, up to --length)
+--length      video length in seconds from the start of the motion (default 30); 'full' = the whole motion. Ignored with --section
+--ratio       output shape, saved as "ratio" in config.json: 9:16 (default), 16:9, 1:1, 4:5 ... Kept from the last run when omitted"""
 import sys,os,json,argparse,subprocess
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np,librosa,soundfile as sf
 from scipy.signal import fftconvolve
 from scipy.ndimage import gaussian_filter1d as G
 from pmx import vmd
-ap=argparse.ArgumentParser(); ap.add_argument('proj'); ap.add_argument('song'); ap.add_argument('--pack-audio'); ap.add_argument('--start',type=float); ap.add_argument('--section',type=float,nargs=2); ap.add_argument('--lips'); ap.add_argument('--drop',type=int); A=ap.parse_args()
+ap=argparse.ArgumentParser(); ap.add_argument('proj'); ap.add_argument('song'); ap.add_argument('--pack-audio'); ap.add_argument('--start',type=float); ap.add_argument('--section',type=float,nargs=2); ap.add_argument('--lips'); ap.add_argument('--drop',type=int)
+ap.add_argument('--length',type=lambda v:float('inf') if v.lower()=='full' else float(v)); ap.add_argument('--ratio'); A=ap.parse_args()
 P=A.proj; cf=P+'/config.json'; cfg=json.load(open(cf)); os.makedirs(P+'/data',exist_ok=True); sr=44100
+if A.ratio:
+    import re; m=re.fullmatch(r'\s*(\d+(?:\.\d+)?)\s*[:x/]\s*(\d+(?:\.\d+)?)\s*',A.ratio)
+    if not m or not float(m[1]) or not float(m[2]): sys.exit('!! --ratio must look like 9:16, 16:9, 1:1 or 4:5')
+    cfg['ratio']=f'{m[1]}:{m[2]}'
+LEN=30. if A.length is None else A.length; assert LEN>=3,'--length shorter than 3 s'
 def dec(f,o): subprocess.run(['ffmpeg','-v','error','-y','-i',f,'-ar',str(sr),'-ac','2',o],check=True); return sf.read(o)[0]
 song=dec(A.song,P+'/data/song.wav'); mono=song.mean(1); start=A.start or 0.
 if A.pack_audio:
@@ -21,9 +29,10 @@ if A.pack_audio:
     print('pack audio found at',round(start,3),'s | agreeing windows',f'{ok}/6','| correlation',cc.round(2).tolist())
     if ok<4: sys.exit('!! pack audio does not match this song file (other version or speed?). Ask for the matching song or use the pack audio as SONG with --start 0')
 elif A.start is None: print('!! no pack audio and no --start: assuming the motion starts at 0:00 of the song. Verify in the 3 s test.')
-s0,s1=A.section or (0,30); s1=min(s1,cfg['motion_frames']/30,len(mono)/sr-start); N=int(round((s1-s0)*30))
+s0,s1=A.section or (0,LEN); want=s1-s0; s1=min(s1,cfg['motion_frames']/30,len(mono)/sr-start); N=int(round((s1-s0)*30))
 if N%2: N-=1
-if A.section is None and cfg['motion_frames']/30<=30: N=min(N,cfg['motion_frames']-1); N-=N%2
+if A.section is None and cfg['motion_frames']/30<=LEN: N=min(N,cfg['motion_frames']-1); N-=N%2
+if (A.section or A.length is not None) and want!=float('inf') and N/30<want-.5: print('!! asked for %.1f s but only %.1f s fit: the motion or the song ends there. Tell the person; do not loop moves.'%(want,N/30))
 ms=int(round(s0*30)); t0=start+ms/30; dur=N/30; assert N>=90,'section shorter than 3 s'
 clip=song[int(round(t0*sr)):int(round(t0*sr))+int(round(dur*sr))].copy(); clip*=min(1,.72/max(1e-6,abs(clip).max())); fi,fo=int(.06*sr),int(.45*sr); clip[:fi]*=np.sin(np.linspace(0,np.pi/2,fi))[:,None]; clip[-fo:]*=(np.cos(np.linspace(0,np.pi,fo))*.5+.5)[:,None]; sf.write(P+'/data/clip.wav',clip,sr,subtype='PCM_16')
 # beats: tempo from the whole song, phase from the section

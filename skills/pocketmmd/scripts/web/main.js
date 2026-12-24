@@ -2,7 +2,7 @@ import * as THREE from 'three';import {MMDLoader} from 'three/addons/loaders/MMD
 import {camAt} from '/cam.js';import buildStage from '/stage.js';import {expr} from '/face.js';
 const V3=THREE.Vector3,{sin,cos,min,max,PI,exp,abs,floor}=Math,cl=(x,a=0,b=1)=>min(b,max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 const C=await(await fetch('/config.json')).json(),B=C.beat.len,T0=C.beat.first,DROP=T0+C.beat.drop*B,NF=C.frames;
-const Q=new URLSearchParams(location.search),W=+Q.get('w')||1080,H=W*16/9;
+const Q=new URLSearchParams(location.search),W=+Q.get('w')||1080,H=+Q.get('h')||W*16/9;
 const R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setSize(W,H,false);document.body.append(R.domElement);R.outputColorSpace=THREE.LinearSRGBColorSpace;R.autoClear=false;
 THREE.ColorManagement.enabled=false;
 const bin=async u=>(await fetch(u)).arrayBuffer(),js=async u=>(await fetch(u)).json();

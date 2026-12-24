@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- New option: aspect ratio. 9:16 stays the default; 16:9, 1:1, 4:5 or any `W:H` can be set with `sync.py --ratio` or `"ratio"` in `config.json`. The short side is 1080 px, and `render.mjs --w` now sets the short side.
+- New option: duration. `sync.py --length SEC` (or `full`) sets the video length; `--section A B` still picks a part. `sync.py` warns when the asked length doesn't fit the motion or song.
+- The framing check in `build.mjs` follows the chosen ratio and only asks for the bottom 10% to be clear on non-vertical videos.
+- The stage guide lists the visible width at each ratio.
+
 ## 0.1.0
 
 First public release.
