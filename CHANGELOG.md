@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - The scripts are now a starting point rather than a fixed path. `SKILL.md` says which steps to use as they are (unpacking, checks, sync, rendering) and which creative parts to replace per project when the model or idea needs it.
 - The character shader moved from `main.js` into its own file, `scripts/web/look.js`. A project can replace it with `PROJ/web/look.js`, or give single materials their own shader through `forMaterial`.
